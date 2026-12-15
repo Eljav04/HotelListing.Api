@@ -5,3 +5,6 @@ riderModule.iml
 /_ReSharper.Caches/
 appsettings.Development.json
 /http-client.private.env.json
+
+# IDE Temp files
+.idea/

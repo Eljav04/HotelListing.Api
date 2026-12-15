@@ -7,6 +7,12 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("HotelListingConnectionString");
 builder.Services.AddDbContext<HotelListingDbContext>(options => options.UseAzureSql(connectionString));
 
+builder.Services.AddControllers()
+    .AddJsonOptions(opt =>
+    {
+    opt.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
+
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

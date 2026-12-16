@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using HotelListing.Api.DTos.Hotel;
 
 namespace HotelListing.Api.DTos.Country;
 
@@ -13,10 +14,18 @@ public class CreateCountryDto
     public required string ShortName { get; set; }
 }
 
-public record GetCountry(
+public record GetCountriesDto(
+    int Id,
     string Name,
     string ShortName);
+
+public record GetCountryDto(
+    int Id,
+    string Name,
+    string ShortName,
+    List<GetHotelsDto> Hotels);
     
+
 public class UpdateCountryDto : CreateCountryDto
 {
     [Required]

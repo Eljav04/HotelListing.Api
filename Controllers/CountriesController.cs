@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using HotelListing.Api.Data;
+using HotelListing.Api.DTos.Hotel;
+using HotelListing.Api.DTos.Country;
 
 namespace HotelListing.Api.Controllers;
 
@@ -17,8 +19,12 @@ public class CountriesController(HotelListingDbContext context) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Country>>> GetCountries()
     {
-        var countries = await context.Countries.ToListAsync();
-        return countries;
+        var countries = await context.Countries
+            .Select(c => new GetCountriesDto(
+                c.Id, c.Name, c.ShortName))
+            .ToListAsync();
+        
+        return Ok(countries);
     }
 
     // GET: api/Countries/5
@@ -26,15 +32,27 @@ public class CountriesController(HotelListingDbContext context) : ControllerBase
     public async Task<ActionResult<Country>> GetCountry(int id)
     {
         var country = await context.Countries
-            .Include(c => c.Hotels)
-            .FirstOrDefaultAsync(c => c.Id == id);
-
+            .Where(c => c.Id == id)
+            .Select(c => new GetCountryDto(
+                c.Id,
+                c.Name,
+                c.ShortName,
+                c.Hotels.Select(h => new GetHotelsDto(
+                    h.Id,
+                    h.Name, 
+                    h.Address, 
+                    h.Rating,
+                    h.CountryId
+                    )).ToList()
+                ))
+            .FirstOrDefaultAsync();
+        
         if (country == null)
         {
             return NotFound();
         }
 
-        return country;
+        return Ok(country);
     }
 
     // PUT: api/Countries/5

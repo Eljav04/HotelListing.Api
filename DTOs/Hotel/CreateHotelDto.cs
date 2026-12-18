@@ -16,23 +16,3 @@ public class CreateHotelDto
     [Required]
     public int CountryId { get; set; }
 }
-public record GetHotelsDto(
-    int Id,
-    string Name,
-    string Address,
-    double Rating,
-    int CountryId);
-
-public record GetHotelDto(
-    int Id,
-    string Name,
-    string Address,
-    double Rating,
-    string CountryName);
-    
-public class UpdateHotelDto : CreateHotelDto
-{
-    [Required]
-    public int Id { get; set; }
-}
-

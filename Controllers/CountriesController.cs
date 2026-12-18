@@ -26,7 +26,7 @@ public class CountriesController(ICountriesService countriesService) : Controlle
 
     // GET: api/Countries/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<GetHotelsDto>> GetCountry(int id)
+    public async Task<ActionResult<GetHotelDto>> GetCountry(int id)
     {
         var country = await countriesService.GetCountryByIdAsync(id);
         

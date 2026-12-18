@@ -23,7 +23,7 @@ public record GetCountryDto(
     int Id,
     string Name,
     string ShortName,
-    List<GetHotelsDto> Hotels);
+    List<GetHotelDto> Hotels);
     
 
 public class UpdateCountryDto : CreateCountryDto

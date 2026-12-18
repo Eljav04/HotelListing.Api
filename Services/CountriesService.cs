@@ -24,12 +24,13 @@ public class CountriesService(HotelListingDbContext context) : ICountriesService
                 c.Id,
                 c.Name,
                 c.ShortName,
-                c.Hotels.Select(h => new GetHotelsDto(
+                c.Hotels.Select(h => new GetHotelDto(
                     h.Id,
                     h.Name,
                     h.Address,
                     h.Rating,
-                    h.CountryId
+                    c.Id,
+                    c.Name
                 )).ToList()
             ))
             .FirstOrDefaultAsync();

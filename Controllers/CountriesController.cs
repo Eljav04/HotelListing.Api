@@ -2,50 +2,33 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using HotelListing.Api.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using HotelListing.Api.Data;
-using HotelListing.Api.DTos.Hotel;
-using HotelListing.Api.DTos.Country;
+using HotelListing.Api.DTOs.Country;
+using HotelListing.Api.DTOs.Hotel;
 
 namespace HotelListing.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-public class CountriesController(HotelListingDbContext context) : ControllerBase
+public class CountriesController(ICountriesService countriesService) : ControllerBase
 {
     // GET: api/Countries
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Country>>> GetCountries()
     {
-        var countries = await context.Countries
-            .Select(c => new GetCountriesDto(
-                c.Id, c.Name, c.ShortName))
-            .ToListAsync();
-        
+        var countries = await countriesService.GetCountriesAsync();
         return Ok(countries);
     }
 
     // GET: api/Countries/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Country>> GetCountry(int id)
+    public async Task<ActionResult<GetHotelsDto>> GetCountry(int id)
     {
-        var country = await context.Countries
-            .Where(c => c.Id == id)
-            .Select(c => new GetCountryDto(
-                c.Id,
-                c.Name,
-                c.ShortName,
-                c.Hotels.Select(h => new GetHotelsDto(
-                    h.Id,
-                    h.Name, 
-                    h.Address, 
-                    h.Rating,
-                    h.CountryId
-                    )).ToList()
-                ))
-            .FirstOrDefaultAsync();
+        var country = await countriesService.GetCountryByIdAsync(id);
         
         if (country == null)
         {
@@ -56,65 +39,32 @@ public class CountriesController(HotelListingDbContext context) : ControllerBase
     }
 
     // PUT: api/Countries/5
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutCountry(int id, Country country)
+    public async Task<IActionResult> PutCountry(int id, UpdateCountryDto country)
     {
         if (id != country.Id)
         {
             return BadRequest();
         }
-
-        context.Entry(country).State = EntityState.Modified;
-
-        try
-        {
-            await context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (! await CountryExistsAsync(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
-
+        
+        await countriesService.UpdateCountryAsync(id, country);
         return NoContent();
     }
 
     // POST: api/Countries
-    // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPost]
-    public async Task<ActionResult<Country>> PostCountry(Country country)
+    public async Task<ActionResult<Country>> PostCountry(CreateCountryDto createDto)
     {
-        context.Countries.Add(country);
-        await context.SaveChangesAsync();
-
-        return CreatedAtAction("GetCountry", new { id = country.Id }, country);
+        var createdCountry = await countriesService.CreateCountryAsync(createDto);
+        return CreatedAtAction("GetCountry", new { id = createdCountry.Id }, createdCountry);
     }
 
     // DELETE: api/Countries/5
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteCountry(int id)
     {
-        var country = await context.Countries.FindAsync(id);
-        if (country == null)
-        {
-            return NotFound();
-        }
-
-        context.Countries.Remove(country);
-        await context.SaveChangesAsync();
-
-        return NoContent();
+       await countriesService.DeleteCountryAsync(id);
+       return NoContent();
     }
-
-    private async Task<bool> CountryExistsAsync(int id)
-    {
-        return await context.Countries.AnyAsync(e => e.Id == id);
-    }
+    
 }

@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using HotelListing.Api.DTos.Hotel;
+using HotelListing.Api.DTOs.Hotel;
 
-namespace HotelListing.Api.DTos.Country;
+namespace HotelListing.Api.DTOs.Country;
 
 public class CreateCountryDto
 {

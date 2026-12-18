@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace HotelListing.Api.DTos.Hotel;
+namespace HotelListing.Api.DTOs.Hotel;
 
 public class CreateHotelDto
 {

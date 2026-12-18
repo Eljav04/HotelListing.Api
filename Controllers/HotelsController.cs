@@ -1,5 +1,5 @@
 using HotelListing.Api.Data;
-using HotelListing.Api.DTos.Hotel;
+using HotelListing.Api.DTOs.Hotel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 

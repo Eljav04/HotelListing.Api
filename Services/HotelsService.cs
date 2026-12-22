@@ -1,3 +1,5 @@
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using HotelListing.Api.Contracts;
 using HotelListing.Api.Data;
 using HotelListing.Api.DTOs.Hotel;
@@ -6,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HotelListing.Api.Services;
 
-public class HotelsService(HotelListingDbContext context) : IHotelsService
+public class HotelsService(HotelListingDbContext context, IMapper mapper) : IHotelsService
 {
     public async Task<IEnumerable<GetHotelDto>> GetHotelsAsync()
     {
@@ -23,8 +25,8 @@ public class HotelsService(HotelListingDbContext context) : IHotelsService
     {
         var hotel = await context.Hotels
             .Where(h => h.Id == id)
-            .Include(h => h.Country) // Eager loading the Country navigation property
-            .Select(h => new GetHotelDto(h.Id, h.Name, h.Address, h.Rating,h.CountryId, h.Country!.Name))
+            .Include(h => h.Country)
+            .ProjectTo<GetHotelDto>(mapper.ConfigurationProvider)
             .FirstOrDefaultAsync();
         
         return hotel ?? null;
@@ -32,23 +34,10 @@ public class HotelsService(HotelListingDbContext context) : IHotelsService
 
     public async Task<GetHotelDto> CreateHotelAsync(CreateHotelDto dto)
     {
-        Hotel newHotel = new Hotel()
-        {
-            Name = dto.Name,
-            Address = dto.Address,
-            Rating = dto.Rating,
-            CountryId = dto.CountryId
-        };
+        var newHotel = mapper.Map<Hotel>(dto);
         context.Hotels.Add(newHotel);
         await context.SaveChangesAsync();
-        
-        return new GetHotelDto(
-            newHotel.Id,
-            newHotel.Name,
-            newHotel.Address,
-            newHotel.Rating,
-            newHotel.CountryId,
-            string.Empty);
+        return mapper.Map<GetHotelDto>(newHotel);
     }
 
     public async Task UpdateHotelAsync(int id, UpdateHotelDto updateDto)
